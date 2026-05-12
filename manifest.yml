@@ -1,0 +1,21 @@
+modules:
+  jira:projectPage:
+    - key: learn-forge-project-issues
+      resource: project-issues-ui
+      title: Project Issues
+      render: native
+      resolver:
+        function: resolver
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: project-issues-ui
+    path: src/frontend/project-page.jsx
+permissions:
+  scopes:
+    - read:jira-work
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/89668098-1437-4a36-ad3c-1770df46c735
