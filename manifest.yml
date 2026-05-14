@@ -1,8 +1,8 @@
 modules:
   jira:projectPage:
-    - key: learn-forge-project-issues
-      resource: project-issues-ui
-      title: Project Issues
+    - key: project-health-dashboard
+      resource: project-health-ui
+      title: Project Health Dashboard
       render: native
       resolver:
         function: resolver
@@ -10,7 +10,7 @@ modules:
     - key: resolver
       handler: index.handler
 resources:
-  - key: project-issues-ui
+  - key: project-health-ui
     path: src/frontend/project-page.jsx
 permissions:
   scopes:

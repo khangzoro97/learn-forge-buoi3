@@ -1,29 +1,32 @@
 # learn-forge-buoi3
 
-Ứng dụng Forge cho Jira với module `jira:projectPage`, hiển thị danh sách issues của project hiện tại bằng UI Kit.
+Ứng dụng Forge cho Jira với module `jira:projectPage` **Project Health Dashboard**: tổng quan sức khỏe project, bảng issue, issue “cũ”, và biểu đồ bug theo priority.
 
 ## Chức năng
 
-- Tab **Project Issues** trong project navigation của Jira.
-- Tải issues của project qua resolver `getProjectIssues` (Jira REST API, scope `read:jira-work`).
-- Bảng `DynamicTable` với 5 cột: **Key** (sortable), **Summary**, **Status** (`Lozenge`), **Priority** (`Badge`), **Assignee**.
-- Phân trang tự động với `rowsPerPage={10}`.
-- Ba nút lọc **All** / **Open** / **Bugs** trên dữ liệu đã tải, không gọi API lại.
-- Nút filter đang chọn dùng `appearance="primary"` và chữ **bold**.
+- Trang project **Project Health Dashboard** trong project navigation của Jira.
+- Resolver `getProjectHealthDashboard` gọi Jira REST API **enhanced search** `POST /rest/api/3/search/jql` và đếm `POST /rest/api/3/search/approximate-count` (endpoint `POST /rest/api/3/search` cũ đã bị gỡ, trả 410).
+- **Tabs**: Overview | Issues Table | Stale Issues | Bugs Chart.
+- **Overview**: 4 ô thống kê (Total / In Progress / Done / Bugs) + `DonutChart` phân bố theo status category (To Do / In Progress / Done, và “Other” nếu cần).
+- **Issues Table**: `DynamicTable` — 10 issue cập nhật gần nhất, cột Key sortable, `rowsPerPage={10}`, mặc định sort theo Key DESC.
+- **Stale Issues**: issue có `updated < -7d`; nếu không có — `EmptyState` trong nền xanh (success); nếu có — bảng với phân trang 10/trang, sort Key ASC.
+- **Bugs Chart**: `BarChart` số bug theo priority **Highest / High / Medium / Low** (Lowest gộp vào Low).
+- Nút **Refresh** tải lại toàn bộ dữ liệu (không reload trang Jira).
+- **Bốn trạng thái UI**: loading (`Spinner`), error (`SectionMessage` + Refresh), empty (project không có issue — `EmptyState` + Refresh), success (dashboard đầy đủ).
 
 ## Cấu trúc
 
 | File | Mô tả |
 | --- | --- |
-| `manifest.yml` | Khai báo `jira:projectPage`, resolver và quyền `read:jira-work` |
-| `src/index.js` | Resolver lấy issues theo `context.extension.project.key` |
-| `src/frontend/project-page.jsx` | UI bảng issues, filter client-side, pagination |
+| `manifest.yml` | `jira:projectPage` → resource `project-health-ui` |
+| `src/index.js` | Resolver `getProjectHealthDashboard` |
+| `src/frontend/project-page.jsx` | UI dashboard, tabs, charts, bảng |
 
 ## Yêu cầu
 
-- Node.js 18+
+- Node.js 18+ (khuyến nghị 22)
 - [Forge CLI](https://developer.atlassian.com/platform/forge/getting-started/)
-- Jira Cloud site để cài và thử app
+- Jira Cloud site
 
 ## Cài đặt và chạy
 
@@ -35,21 +38,7 @@ forge deploy
 forge install
 ```
 
-Khi `forge install`, chọn site Jira cần cài app.
-
-## Kiểm tra
-
-1. Mở một project trên Jira.
-2. Chọn tab **Project Issues** trong project navigation.
-3. Xác nhận bảng có đủ 5 cột và phân trang 10 dòng mỗi trang.
-4. Bấm **Open** và **Bugs** để lọc; **All** để xem lại toàn bộ.
-5. Bấm header **Key** để sắp xếp theo issue key.
-
-## Lọc client-side
-
-- **All**: mọi issue đã tải về.
-- **Open**: issue chưa thuộc status category `done`.
-- **Bugs**: issue có `issuetype` là `Bug`.
+Sau khi cài, mở project → chọn **Project Health Dashboard** trong sidebar project.
 
 ## Lệnh hữu ích
 
